@@ -1,0 +1,61 @@
+package kr.ac.kopo.roleman.dao;
+
+import java.util.List;
+
+import org.apache.ibatis.session.SqlSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+import kr.ac.kopo.roleman.model.Authority;
+
+@Repository
+public class AuthorityDaoImpl implements AuthorityDao {
+	@Autowired
+	SqlSession sql;
+	
+	@Override
+	public List<Authority> list() {
+		
+		return sql.selectList("authority.list");
+	}
+
+	@Override
+	public void add(Authority item) {
+		sql.insert("authority.add",item);
+	}
+
+	@Override
+	public Authority item(String authority) {
+		
+		return sql.selectOne("authority.item",authority);
+	}
+
+	@Override
+	public void update(Authority item) {
+		sql.update("authority.update",item);
+
+	}
+
+	@Override
+	public void delete(String authority) {
+		sql.delete("authority.delete",authority);
+
+	}
+
+	@Override
+	public List<Authority> list(String id) {
+		return sql.selectList("authority.list_role",id);
+	}
+
+	@Override
+	public void add_role(Authority item) {
+		sql.insert("authority.add_role",item);
+		
+	}
+
+	@Override
+	public void delete_role(Authority item) {
+		sql.delete("authority.delete_role", item);
+	}
+
+}

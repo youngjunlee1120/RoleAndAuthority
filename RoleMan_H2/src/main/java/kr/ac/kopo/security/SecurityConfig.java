@@ -1,0 +1,48 @@
+package kr.ac.kopo.security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer.FrameOptionsConfig;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.web.SecurityFilterChain;
+
+@EnableMethodSecurity
+@Configuration
+public class SecurityConfig {
+	
+	@Bean
+	SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, UserDetailsService userDetailsService) throws Exception {
+		return httpSecurity
+				.headers(headers -> headers.frameOptions(FrameOptionsConfig::sameOrigin))
+				.authorizeHttpRequests(req -> req
+						.requestMatchers("/","/login","/error","/h2/**").permitAll()
+						.requestMatchers("/member/**", "/role/**", "/authority/**").hasRole("ALL")
+						.anyRequest().hasRole("ALL"))
+//				.formLogin(Customizer.withDefaults())
+				.formLogin(login -> login
+						.loginPage("/login"))
+				.logout(logout -> logout
+						.logoutSuccessUrl("/")
+						.invalidateHttpSession(true))
+				.csrf(csrf -> csrf.disable())
+				.userDetailsService(userDetailsService)
+				.build();
+	}
+	
+	@Bean
+	PasswordEncoder passwordEncoder() {
+		return new PlainPasswordEncoder();
+	}
+	
+	@Bean
+	UserDetailsService userDetailsService() {
+		return new UserDetailsServiceImpl();
+	}
+}

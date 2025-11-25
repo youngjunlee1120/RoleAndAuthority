@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+  
+  <mapper namespace="member">
+  	<select id="list" resultType="Member">
+  		SELECT * FROM member
+  	</select>
+  	
+  	<insert id="add">
+  		INSERT INTO member 
+  		VALUES (#{id}, #{password}, #{name}, #{tel})
+  	</insert>
+  	
+  	<update id="update">
+  		UPDATE member 
+  		SET password=#{password}, name=#{name}, tel=#{tel} 
+  		WHERE id=#{id} 
+  	</update>
+  	
+  	<delete id="delete">
+  		DELETE FROM member 
+  		WHERE id=#{id} 
+  	</delete>
+  	 	
+  	<resultMap type="Member" id="MemberMap" autoMapping="true">
+  		<id column="id" property="id"/>
+  		
+  		<collection notNullColumn="id" property="role" javaType="ArrayList" resultMap="RoleMap" autoMapping="true">
+  		</collection>
+  	</resultMap>
+  	
+  	<resultMap type="role" id="RoleMap" autoMapping="true">
+  		<id column="role" property="role"/>
+  		
+  		<collection notNullColumn="role" property="authority" javaType="ArrayList" ofType="authority" autoMapping="true">
+  			<id column="authority" property="authority"/>
+  		</collection>
+  	</resultMap>
+  	
+  	<select id="item" resultMap="MemberMap">
+  		SELECT 
+  			m.*,
+  			mr.id mid,
+  			r.role,
+  			r.label,
+  			r.descript,
+  			ra.authority arole,
+  			a.authority,
+  			a.label alabel,
+  			a.descript a_descript
+  		FROM member m
+  		left join member_role mr on m.id = mr.id
+		left join role r on mr.role = r.role
+		left join role_authority ra on ra.role = r.role
+		left join authority a on a.authority = ra.authority
+  		WHERE m.id=#{id}
+  	</select>
+  </mapper>
+  
